@@ -1,0 +1,4 @@
+dylibs_linux = [
+    "crypto=libcrypto.so.3",
+    "ssl=libssl.so.3"
+];
