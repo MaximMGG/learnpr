@@ -55,6 +55,82 @@ fn main() {
     join(out, parts, " | ");
     print(out);
 
+    print("PARSING--------");
 
+    for p in parts {
+      let v, ok = parse_int(p);
+      if ok {
+        print("  number ", v);
+      } else {
+        print("  text '", p, "'");
+      }
+    }
 
+    let f, fok = parse_flt("-2.5e3");
+    print(f, " ", fok);
+    let h, hok = parse_int("ff", 16);
+    print(h, " ", hok);
+
+    print("COMPARING AND SORTING");
+
+    var names: u8[][>..] = [];
+    names.push("delta");
+    names.push("alpha");
+    names.push("charlie");
+    names.push("bravo");
+    var views: u8[:][>..] = [];
+    for n in names {
+      views.push(n[..]);
+    }
+    sort(views) {
+        a, b => compare(a, b) < 0 
+    };
+
+    print(views);
+    print(names);
+    print(compare("abc", "abd"), " ", compare("b", "a"), " ", "abc" == "abc");
+
+    print("REPLACING, CASE------------");
+
+    var r: u8[>..] = [];
+    format_replaced(r, "the cat sat on the mat", "at", "og");
+    print(r);
+    var lower: u8[>..] = [];
+    lower.append("MiXeD Case");
+    to_lower(lower);
+    print(lower);
+
+    print("BYTES AND CODE POINTS----------------");
+
+    let greek = "фшщывафд";
+    print(greek.len, " bytes ", greek[0], " first byte");
+    var cps = 0;
+    each_utf8(greek) {
+      cps++;
+    }
+    var back: u8[>..] = [];
+    each_utf8(greek) {
+      push_utf8(back, it + 1);
+    }
+    print(cps, " code points; shifted: ", back);
+    var caps: u8[>..] = [];
+    for c in "abc" {
+      caps.push(c - 'a' + 'A');
+    }
+    print("abc"[0], " ", caps, " ", str('a'));
+
+    print("INLINE STRINGS IN STRUCTS ------------");
+
+    var people: Person[>..] = [];
+    people.push(Person{name: "ada", age: 33});
+    people.push(Person{name: "Grace", age: 22});
+    var p2 = Person{name: "", age: 11};
+    format(p2.name, "Linus");
+    people.push(p2);
+    print(people);
+    for &p in people {
+      p.age += 1;
+    }
+    print(str(people[0]), " ", people[2].name.len, "/", people[2].name.cap);
 }
+
