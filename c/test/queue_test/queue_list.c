@@ -97,7 +97,15 @@ void queueListDestroy(Queue_List *q) {
   DEALLOC(q);
 }
 
-i32 main() {
+#define DEFAULT_ITERATION 10000
+
+i32 main(i32 argc, str *args) {
+  i32 iterations = 0;
+  if (argc == 1) {
+    iterations = DEFAULT_ITERATION;
+  } else {
+    iterations = atol(args[1]);
+  }
 
   Queue_List *q = queueListCreate(QUEUE_NUMBER, sizeof(i32));
 
@@ -113,10 +121,9 @@ i32 main() {
   DEALLOC(a);
   DEALLOC(b);
   DEALLOC(c);
-  for(i32 i = 0; i < 10000; i++) {
+  for(i32 i = 0; i < iterations; i++) {
     queueListPush(q, &i);
   }
-
 
   i32 *res = queueListPop(q);
   while(res != null) {
