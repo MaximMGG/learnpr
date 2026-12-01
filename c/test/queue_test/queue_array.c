@@ -46,10 +46,10 @@ void queueProcessSize(Queue_Arr *q) {
     q->pop_index = 0;
     q->push_index = q->len;
   } else {
-    byte *tmp = ALLOC(q->type_size * q->len);
-    memcpy(tmp, &q->data[q->pop_index * q->type_size], q->type_size * q->len);
-    memcpy(q->data, tmp, q->type_size * q->len);
-    //memmove(q->data, &q->data[q->pop_index * q->type_size], q->type_size * q->len);
+    //byte *tmp = ALLOC(q->type_size * q->len);
+    // memcpy(tmp, &q->data[q->pop_index * q->type_size], q->type_size * q->len);
+    // memcpy(q->data, tmp, q->type_size * q->len);
+    memmove(q->data, &q->data[q->pop_index * q->type_size], q->type_size * q->len);
     q->pop_index = 0;
     q->push_index = q->len;
   }
@@ -115,6 +115,15 @@ i32 main(i32 argc, str *args) {
   i32 *a = queueArrPop(q);
   i32 *b = queueArrPop(q);
   i32 *c = queueArrPop(q);
+
+  for(i32 i = 0; i < iterations; i++) {
+    queueArrPush(q, &i);
+  }
+
+  i32 *tmp_res = queueArrPop(q);
+  while(q->len > iterations / 2) {
+    tmp_res = queueArrPop(q);
+  }
 
   for(i32 i = 0; i < iterations; i++) {
     queueArrPush(q, &i);
