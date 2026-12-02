@@ -5,6 +5,16 @@
 #include <dirent.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <string.h>
+
+
+bool check_exclude(str path) {
+  if (strstr(path, ".sh") != null) {
+    return false;
+  }
+  return true;
+}
+
 
 void process(Writer *w, str path) {
   auto_free(Queue) *q = queueCreate(POINTER(str));
@@ -34,8 +44,10 @@ void process(Writer *w, str path) {
         sprintf(buf, "%s/%s", cur_path, d->d_name);
         stat(buf, &st);
         if ((st.st_mode & S_IXUSR) != 0) {
-          writerPrint(w, "Delete exe: %s\n", buf);
-          remove(buf);
+          if (check_exclude(buf)) {
+            writerPrint(w, "Delete exe: %s\n", buf);
+            remove(buf);
+          }
           continue;
         }
       }
@@ -43,9 +55,6 @@ void process(Writer *w, str path) {
     closedir(cur);
   }
 }
-
-
-
 
 i32 main() {
   auto_free(Writer) *w = writerCreate(STDIN_FILENO, null, 4096);
