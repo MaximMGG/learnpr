@@ -9,5 +9,9 @@ void build(Args *args) {
   if (argsExist(args, "run")) {
     exeRun(e);
   }
+  if (argsExist(args, "hot")) {
+    buildScript("ls rng_image.c | entr -c cbuild run");
+
+  }
   exeDestroy(e);
 }
