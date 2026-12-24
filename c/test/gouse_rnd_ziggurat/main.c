@@ -56,8 +56,6 @@ i32 main() {
     struct timespec start_ns = {0};
     clock_gettime(CLOCK_MONOTONIC, &start_ns);
     for(u64 i = 0; i < COUNT; i++) {
-      // buffer[i] = rnd_f32_norm(12);
-      // buffer[i] = rnd_norm_n(12);
       buffer[i] = rnd_norm_new();
     }
     struct timespec end_ns = {0};
@@ -77,7 +75,6 @@ i32 main() {
 
   }
   mean /= COUNT;
-
   f64 var = 0.0f;
   f64 kur = 0.0f;
   for(u64 i = 0; i < COUNT; i++) {
