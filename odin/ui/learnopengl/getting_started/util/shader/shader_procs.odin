@@ -5,11 +5,9 @@ import la "core:math/linalg"
 import "core:os"
 import "core:fmt"
 
-
 Shader :: struct {
     id: u32
 }
-
 
 @(private)
 check_status :: proc(id: u32, type: u32) -> bool {
@@ -96,6 +94,96 @@ load :: proc(vertex_path, fragment_path: string) -> (Shader, bool) {
         return Shader{0}, false
     }
     return s, true
+}
+
+use :: proc(s: Shader) {
+    gl.UseProgram(s.id)
+}
+
+@(private)
+get_uniform_location :: proc(s: Shader, name: string) -> i32 {
+    location := gl.GetUniformLocation(s.id, cstring(raw_data(name)))
+    if location == -1 {
+        fmt.eprintln("Can't find uniform:", name)
+    }
+    return location
+}
+
+
+set_bool :: proc(s: Shader, name: string, val: bool) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform1i(loc, i32(val))
+}
+
+set_int :: proc(s: Shader, name: string, val: i32) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform1i(loc, val)
+}
+
+set_f32 :: proc(s: Shader, name: string, val: f32) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform1f(loc, val)
+}
+
+set_vec2 :: proc{
+    set_vec2_vec,
+    set_vec2_value
+}
+
+set_vec2_vec :: proc(s: Shader, name: string, val: la.Vector2f32) {
+    loc := get_uniform_location(s, name)
+    val := val
+    gl.Uniform2fv(loc, 1, &val[0])
+}
+
+set_vec2_value :: proc(s: Shader, name: string, v1, v2: f32) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform2f(loc, v1, v2)
+}
+
+
+set_vec3 :: proc{
+    set_vec3_vec,
+    set_vec3_val
+}
+
+set_vec3_vec :: proc(s: Shader, name: string, val: la.Vector3f32) {
+    loc := get_uniform_location(s, name)
+    val := val
+    gl.Uniform3fv(loc, 1, &val[0])
+}
+
+set_vec3_val :: proc(s: Shader, name: string, v1, v2, v3: f32) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform3f(loc, v1, v2, v3)
+}
+
+set_vec4 :: proc{
+    set_vec4_vec,
+    set_vec4_val
+}
+
+set_vec4_vec :: proc(s: Shader, name: string, val: la.Vector4f32) {
+    loc := get_uniform_location(s, name)
+    val := val
+    gl.Uniform4fv(loc, 1, &val[0])
+}
+
+set_vec4_val :: proc(s: Shader, name: string, v1, v2, v3, v4: f32) {
+    loc := get_uniform_location(s, name)
+    gl.Uniform4f(loc, v1, v2, v3, v4)
+}
+
+set_mat3 :: proc(s: Shader, name: string, m: la.Matrix3f32) {
+    loc := get_uniform_location(s, name)
+    m := m
+    gl.UniformMatrix3fv(loc, 1, false, &m[0][0])
+}
+
+set_mat4 :: proc(s: Shader, name: string, m: la.Matrix4f32) {
+    loc := get_uniform_location(s, name)
+    m := m
+    gl.UniformMatrix4fv(loc, 1, false, &m[0][0])
 }
 
 
