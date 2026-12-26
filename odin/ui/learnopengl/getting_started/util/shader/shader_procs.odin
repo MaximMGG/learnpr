@@ -89,11 +89,17 @@ load :: proc(vertex_path, fragment_path: string) -> (Shader, bool) {
     gl.AttachShader(s.id, vertex_shader)
     gl.AttachShader(s.id, fragment_shader)
     gl.LinkProgram(s.id)
+    gl.DeleteShader(vertex_shader)
+    gl.DeleteShader(fragment_shader)
     if !check_status(s.id, gl.PROGRAM) {
         fmt.eprintln("Load shader error")
         return Shader{0}, false
     }
     return s, true
+}
+
+delete :: proc(s: Shader) {
+    gl.DeleteProgram(s.id)
 }
 
 use :: proc(s: Shader) {
