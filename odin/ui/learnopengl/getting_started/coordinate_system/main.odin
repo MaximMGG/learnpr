@@ -159,7 +159,7 @@ main :: proc() {
         for i in 0..<10 {
             model := la.Matrix4f32(1)
             model *= la.matrix4_translate_f32(cube_positions[i])
-            angle := 20.0 * i
+            angle: f64 = 20.0 * f64(i)
             model *= la.matrix4_rotate_f32(f32(la.to_radians(angle)), la.Vector3f32{1.0, 0.3, 0.5})
             shader.set_mat4(s, "model", model)
 
