@@ -70,6 +70,11 @@ load :: proc(path: string) -> (Texture, bool) {
     return Texture{0}, false
 }
 
+delete :: proc(t: Texture) {
+    t := t
+    gl.DeleteTextures(1, &t.id)
+}
+
 activate :: proc(index: u32) {
     gl.ActiveTexture(gl.TEXTURE0 + index)
 }
@@ -77,3 +82,4 @@ activate :: proc(index: u32) {
 bind_2d :: proc(t: Texture) {
     gl.BindTexture(gl.TEXTURE_2D, t.id)
 }
+
