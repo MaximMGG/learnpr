@@ -151,7 +151,7 @@ main :: proc() {
         view: la.Matrix4f32 = la.MATRIX4F32_IDENTITY
         projection := la.MATRIX4F32_IDENTITY
         projection = la.matrix4_perspective_f32(f32(la.to_radians(45.0)), f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
-        view *= la.matrix4_translate_f32({0.0, 0.0, -3.0})
+        view *= la.matrix4_translate_f32({1.0, 1.0, -3.0})
         shader.set_mat4(s, "projection", projection)
         shader.set_mat4(s, "view", view)
 
@@ -159,7 +159,8 @@ main :: proc() {
         for i in 0..<10 {
             model := la.Matrix4f32(1)
             model *= la.matrix4_translate_f32(cube_positions[i])
-            angle: f64 = 20.0 * f64(i)
+            // angle: f64 = 20.0 * f64(i)
+            angle: f64 = f64(glfw.GetTime()) * f64(i) * 10
             model *= la.matrix4_rotate_f32(f32(la.to_radians(angle)), la.Vector3f32{1.0, 0.3, 0.5})
             shader.set_mat4(s, "model", model)
 
