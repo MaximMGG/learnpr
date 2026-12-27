@@ -96,6 +96,17 @@ process_mouse_movement :: proc(c: ^Camera, xoffset, yoffset: f32, constrain_pitc
   update_camera_vectors(c)
 }
 
+process_mouse_scroll :: proc(c: ^Camera, yoffset: f32) {
+  c.zoom -= yoffset
+  if c.zoom < 1.0 {
+    c.zoom = 1.0
+  }
+  if c.zoom > 45.0 {
+    c.zoom = 45.0
+  }
+
+}
+
 @(private)
 update_camera_vectors :: proc(c: ^Camera) {
   front: Vec3
