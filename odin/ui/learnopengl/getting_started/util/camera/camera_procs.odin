@@ -42,7 +42,7 @@ init_vec :: proc(position: Vec3 = Vec3{0.0, 0.0, 0.0},
       mouse_sensitivity = SENSITIVITY, 
     zoom = ZOOM}
    update_camera_vectors(&c)
-   return Camera{}
+   return c;
 }
 
 init_val :: proc(posx, posy, posz, upx, upy, upz, yaw, pitch: f32) -> Camera {
@@ -57,7 +57,7 @@ init_val :: proc(posx, posy, posz, upx, upy, upz, yaw, pitch: f32) -> Camera {
     zoom = ZOOM
   }
   update_camera_vectors(&c)
-  return Camera{}
+  return c;
 }
 
 get_view_mat :: proc(c: ^Camera) -> Mat4 {
