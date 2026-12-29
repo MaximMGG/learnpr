@@ -1,6 +1,7 @@
 package camera
 
 import la "core:math/linalg"
+import math "core:math"
 Vec3 :: la.Vector3f32
 Mat4 :: la.Matrix4f32
 
@@ -15,8 +16,8 @@ Camera :: struct {
 }
 
 YAW : f32 : -90.0
-PITCH : f32 : (0.0)
-SPEED : f32 : (2.5)
+PITCH : f32 : 0.0
+SPEED : f32 : 2.5
 SENSITIVITY : f32 : 0.1
 ZOOM : f32 : 45.0
 
@@ -78,9 +79,9 @@ process_keyboard :: proc(c: ^Camera, direction: Camera_Movement, delta_time: f32
   }
 }
 
-process_mouse_movement :: proc(c: ^Camera, xoffset, yoffset: f32, constrain_pitch := true) {
-  xoffset := xoffset * c.mouse_sensitivity
-  yoffset := yoffset * c.mouse_sensitivity
+process_mouse_movement :: proc(c: ^Camera, _xoffset, _yoffset: f32, constrain_pitch := true) {
+  xoffset := _xoffset * c.mouse_sensitivity
+  yoffset := _yoffset * c.mouse_sensitivity
 
   c.yaw += xoffset
   c.pitch += yoffset
@@ -110,9 +111,9 @@ process_mouse_scroll :: proc(c: ^Camera, yoffset: f32) {
 @(private)
 update_camera_vectors :: proc(c: ^Camera) {
   front: Vec3
-  front.x = la.cos(la.to_radians(c.yaw)) * la.cos(la.to_radians(c.pitch))
-  front.y = la.sin(la.to_radians(c.pitch))
-  front.z = la.sin(la.to_radians(c.yaw)) * la.cos(la.to_radians(c.pitch))
+  front.x = math.cos(la.to_radians(c.yaw)) * math.cos(la.to_radians(c.pitch))
+  front.y = math.sin(la.to_radians(c.pitch))
+  front.z = math.sin(la.to_radians(c.yaw)) * math.cos(la.to_radians(c.pitch))
   c.front = la.normalize(front)
   c.right = la.normalize(la.cross(c.front, c.world_up))
   c.up = la.normalize(la.cross(c.right, c.front))

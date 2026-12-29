@@ -169,13 +169,13 @@ main :: proc() {
     gl.EnableVertexAttribArray(1)
     check_error()
 
-    t1, t1_ok := tex.load_png("awesomeface.png")
+    t1, t1_ok := tex.load_jpg("container.jpg")
     if !t1_ok {
         fmt.eprintln("Load texture error, terminate")
         return
     }
     defer tex.delete(t1)
-    t2, t2_ok := tex.load_jpg("container.jpg")
+    t2, t2_ok := tex.load_png("awesomeface.png")
     if !t2_ok {
         fmt.eprintln("Load texture error, terminate")
         return
@@ -205,10 +205,12 @@ main :: proc() {
 
         shader.use(s)
 
-        projection := la.matrix4_perspective_f32(cam.zoom, f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
+        projection := la.MATRIX4F32_IDENTITY
+        projection *= la.matrix4_perspective_f32(f32(la.to_radians(45.0)), f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
         shader.set_mat4(s, "projection", projection)
 
-        view := camera.get_view_mat(&cam)
+        view := la.MATRIX4F32_IDENTITY
+        view *= camera.get_view_mat(&cam)
         shader.set_mat4(s, "view", view)
 
         gl.BindVertexArray(VAO)
@@ -224,6 +226,7 @@ main :: proc() {
         glfw.SwapBuffers(window)
         glfw.PollEvents()
         check_error()
+        fmt.eprintln("Zoom:", cam.zoom)
     }
 }
 
