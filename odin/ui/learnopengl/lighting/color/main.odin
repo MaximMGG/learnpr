@@ -26,12 +26,24 @@ framebuffer_callback :: proc "c" (window: glfw.WindowHandle, width, height: i32)
 
 mouse_callback :: proc "c" (window: glfw.WindowHandle, xpos, ypos: f64) {
   context = runtime.default_context()
+  x := f32(xpos)
+  y := f32(ypos)
+  if first_mouse {
+    lastX = x
+    lastY = y
+    first_mouse = false
+  }
+  xoffset := x - lastX
+  yoffset := lastY - y
+  lastX = x
+  lastY = y
 
+  camera.process_mouse_movement(cam, xoffset, yoffset)
 }
 
 scroll_callback :: proc "c" (window: glfw.WindowHandle, xoffset, yoffset: f64) {
   context = runtime.default_context()
-
+  camera.process_mouse_scroll(cam, f32(yoffset))
 }
 
 process_input :: proc(window: glfw.WindowHandle) {
@@ -39,12 +51,16 @@ process_input :: proc(window: glfw.WindowHandle) {
     glfw.SetWindowShouldClose(window, true)
   }
   if glfw.GetKey(window, glfw.KEY_W) == glfw.PRESS {
+    camera.process_keyboard(cam, .FORWARD, delta_time)
   }
   if glfw.GetKey(window, glfw.KEY_S) == glfw.PRESS {
+    camera.process_keyboard(cam, .BACKWARD, delta_time)
   }
   if glfw.GetKey(window, glfw.KEY_A) == glfw.PRESS {
+    camera.process_keyboard(cam, .LEFT, delta_time)
   }
   if glfw.GetKey(window, glfw.KEY_D) == glfw.PRESS {
+    camera.process_keyboard(cam, .RIGHT, delta_time)
   }
 }
 
@@ -76,7 +92,7 @@ main :: proc() {
   gl.load_up_to(3, 3, proc(p: rawptr, name: cstring) {
     (^rawptr)(p)^ = glfw.GetProcAddress(name)
   })
-  
+
   gl.Enable(gl.DEPTH_TEST)
 
   light_shader, light_shader_ok := shader.load("vertex_color.glsl", "fragment_color.glsl")
@@ -94,47 +110,47 @@ main :: proc() {
   defer shader.delete(cube_shader)
 
   vertices := [?]f32 {
-        -0.5, -0.5, -0.5, 
-         0.5, -0.5, -0.5,  
-         0.5,  0.5, -0.5,  
-         0.5,  0.5, -0.5,  
-        -0.5,  0.5, -0.5, 
-        -0.5, -0.5, -0.5, 
+    -0.5, -0.5, -0.5, 
+    0.5, -0.5, -0.5,  
+    0.5,  0.5, -0.5,  
+    0.5,  0.5, -0.5,  
+    -0.5,  0.5, -0.5, 
+    -0.5, -0.5, -0.5, 
 
-        -0.5, -0.5,  0.5, 
-         0.5, -0.5,  0.5,  
-         0.5,  0.5,  0.5,  
-         0.5,  0.5,  0.5,  
-        -0.5,  0.5,  0.5, 
-        -0.5, -0.5,  0.5, 
+    -0.5, -0.5,  0.5, 
+    0.5, -0.5,  0.5,  
+    0.5,  0.5,  0.5,  
+    0.5,  0.5,  0.5,  
+    -0.5,  0.5,  0.5, 
+    -0.5, -0.5,  0.5, 
 
-        -0.5,  0.5,  0.5, 
-        -0.5,  0.5, -0.5, 
-        -0.5, -0.5, -0.5, 
-        -0.5, -0.5, -0.5, 
-        -0.5, -0.5,  0.5, 
-        -0.5,  0.5,  0.5, 
+    -0.5,  0.5,  0.5, 
+    -0.5,  0.5, -0.5, 
+    -0.5, -0.5, -0.5, 
+    -0.5, -0.5, -0.5, 
+    -0.5, -0.5,  0.5, 
+    -0.5,  0.5,  0.5, 
 
-         0.5,  0.5,  0.5,  
-         0.5,  0.5, -0.5,  
-         0.5, -0.5, -0.5,  
-         0.5, -0.5, -0.5,  
-         0.5, -0.5,  0.5,  
-         0.5,  0.5,  0.5,  
+    0.5,  0.5,  0.5,  
+    0.5,  0.5, -0.5,  
+    0.5, -0.5, -0.5,  
+    0.5, -0.5, -0.5,  
+    0.5, -0.5,  0.5,  
+    0.5,  0.5,  0.5,  
 
-        -0.5, -0.5, -0.5, 
-         0.5, -0.5, -0.5,  
-         0.5, -0.5,  0.5,  
-         0.5, -0.5,  0.5,  
-        -0.5, -0.5,  0.5, 
-        -0.5, -0.5, -0.5, 
+    -0.5, -0.5, -0.5, 
+    0.5, -0.5, -0.5,  
+    0.5, -0.5,  0.5,  
+    0.5, -0.5,  0.5,  
+    -0.5, -0.5,  0.5, 
+    -0.5, -0.5, -0.5, 
 
-        -0.5,  0.5, -0.5, 
-         0.5,  0.5, -0.5,  
-         0.5,  0.5,  0.5,  
-         0.5,  0.5,  0.5,  
-        -0.5,  0.5,  0.5, 
-        -0.5,  0.5, -0.5,
+    -0.5,  0.5, -0.5, 
+    0.5,  0.5, -0.5,  
+    0.5,  0.5,  0.5,  
+    0.5,  0.5,  0.5,  
+    -0.5,  0.5,  0.5, 
+    -0.5,  0.5, -0.5,
   }
 
   VBO, cubeVAO: u32
@@ -163,7 +179,6 @@ main :: proc() {
   gl.EnableVertexAttribArray(0)
 
 
-
   for !glfw.WindowShouldClose(window) {
     current_frame := f32(glfw.GetTime())
     delta_time = current_frame - last_frame
@@ -174,15 +189,37 @@ main :: proc() {
     gl.ClearColor(0.1, 0.1, 0.1, 1.0)
     gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
+    shader.use(light_shader)
+    shader.set_vec3(light_shader, "objectColor", {1.0, 0.5, 0.31})
+    shader.set_vec3(light_shader, "lightColor",  {1.0, 1.0, 1.0})
 
+    projection := la.MATRIX4F32_IDENTITY
+    projection *= la.matrix4_perspective_f32(f32(la.to_radians(cam.zoom)), f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
+    view := la.MATRIX4F32_IDENTITY
+    view *= camera.get_view_mat(cam)
+    shader.set_mat4(light_shader, "projection", projection)
+    shader.set_mat4(light_shader, "view", view)
+
+    model := la.Matrix4f32(1.0)
+    shader.set_mat4(light_shader, "model", model)
+
+    gl.BindVertexArray(cubeVAO)
+    gl.DrawArrays(gl.TRIANGLES, 0, 36)
+
+    shader.use(cube_shader)
+    shader.set_mat4(cube_shader, "projection", projection)
+    shader.set_mat4(cube_shader, "view", view)
+
+    model *= la.matrix4_translate_f32(light_pos)
+    model *= la.matrix4_scale_f32(la.Vector3f32(0.2))
+    shader.set_mat4(cube_shader, "model", model)
+
+    gl.BindVertexArray(cubeVAO)
+    gl.DrawArrays(gl.TRIANGLES, 0, 36)
 
 
     glfw.SwapBuffers(window)
     glfw.PollEvents()
   }
-
-
-
-
 
 }
