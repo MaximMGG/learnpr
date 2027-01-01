@@ -113,47 +113,47 @@ main :: proc() {
   defer shader.delete(cube_shader)
 
   vertices := [?]f32 {
-        -0.5, -0.5, -0.5, 
-    0.5, -0.5, -0.5,  
-    0.5,  0.5, -0.5,  
-    0.5,  0.5, -0.5,  
-    -0.5,  0.5, -0.5, 
-    -0.5, -0.5, -0.5, 
+    -0.5, -0.5, -0.5,  0.0,  0.0, -1.0,
+     0.5, -0.5, -0.5,  0.0,  0.0, -1.0, 
+     0.5,  0.5, -0.5,  0.0,  0.0, -1.0, 
+     0.5,  0.5, -0.5,  0.0,  0.0, -1.0, 
+    -0.5,  0.5, -0.5,  0.0,  0.0, -1.0, 
+    -0.5, -0.5, -0.5,  0.0,  0.0, -1.0, 
 
-    -0.5, -0.5,  0.5, 
-    0.5, -0.5,  0.5,  
-    0.5,  0.5,  0.5,  
-    0.5,  0.5,  0.5,  
-    -0.5,  0.5,  0.5, 
-    -0.5, -0.5,  0.5, 
+    -0.5, -0.5,  0.5,  0.0,  0.0, 1.0,
+     0.5, -0.5,  0.5,  0.0,  0.0, 1.0,
+     0.5,  0.5,  0.5,  0.0,  0.0, 1.0,
+     0.5,  0.5,  0.5,  0.0,  0.0, 1.0,
+    -0.5,  0.5,  0.5,  0.0,  0.0, 1.0,
+    -0.5, -0.5,  0.5,  0.0,  0.0, 1.0,
 
-    -0.5,  0.5,  0.5, 
-    -0.5,  0.5, -0.5, 
-    -0.5, -0.5, -0.5, 
-    -0.5, -0.5, -0.5, 
-    -0.5, -0.5,  0.5, 
-    -0.5,  0.5,  0.5, 
+    -0.5,  0.5,  0.5, -1.0,  0.0,  0.0,
+    -0.5,  0.5, -0.5, -1.0,  0.0,  0.0,
+    -0.5, -0.5, -0.5, -1.0,  0.0,  0.0,
+    -0.5, -0.5, -0.5, -1.0,  0.0,  0.0,
+    -0.5, -0.5,  0.5, -1.0,  0.0,  0.0,
+    -0.5,  0.5,  0.5, -1.0,  0.0,  0.0,
 
-    0.5,  0.5,  0.5,  
-    0.5,  0.5, -0.5,  
-    0.5, -0.5, -0.5,  
-    0.5, -0.5, -0.5,  
-    0.5, -0.5,  0.5,  
-    0.5,  0.5,  0.5,  
+     0.5,  0.5,  0.5,  1.0,  0.0,  0.0,
+     0.5,  0.5, -0.5,  1.0,  0.0,  0.0,
+     0.5, -0.5, -0.5,  1.0,  0.0,  0.0,
+     0.5, -0.5, -0.5,  1.0,  0.0,  0.0,
+     0.5, -0.5,  0.5,  1.0,  0.0,  0.0,
+     0.5,  0.5,  0.5,  1.0,  0.0,  0.0,
 
-    -0.5, -0.5, -0.5, 
-    0.5, -0.5, -0.5,  
-    0.5, -0.5,  0.5,  
-    0.5, -0.5,  0.5,  
-    -0.5, -0.5,  0.5, 
-    -0.5, -0.5, -0.5, 
+    -0.5, -0.5, -0.5,  0.0, -1.0,  0.0,
+     0.5, -0.5, -0.5,  0.0, -1.0,  0.0,
+     0.5, -0.5,  0.5,  0.0, -1.0,  0.0,
+     0.5, -0.5,  0.5,  0.0, -1.0,  0.0,
+    -0.5, -0.5,  0.5,  0.0, -1.0,  0.0,
+    -0.5, -0.5, -0.5,  0.0, -1.0,  0.0,
 
-    -0.5,  0.5, -0.5, 
-    0.5,  0.5, -0.5,  
-    0.5,  0.5,  0.5,  
-    0.5,  0.5,  0.5,  
-    -0.5,  0.5,  0.5, 
-    -0.5,  0.5, -0.5,
+    -0.5,  0.5, -0.5,  0.0,  1.0,  0.0,
+     0.5,  0.5, -0.5,  0.0,  1.0,  0.0,
+     0.5,  0.5,  0.5,  0.0,  1.0,  0.0,
+     0.5,  0.5,  0.5,  0.0,  1.0,  0.0,
+    -0.5,  0.5,  0.5,  0.0,  1.0,  0.0,
+    -0.5,  0.5, -0.5,  0.0,  1.0,  0.0
   }
 
   VBO, cubeVAO: u32
@@ -169,16 +169,20 @@ main :: proc() {
   gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
   gl.BufferData(gl.ARRAY_BUFFER, size_of(vertices), &vertices[0], gl.STATIC_DRAW)
 
-  gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 3 * size_of(f32), uintptr(0))
+  gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), uintptr(0))
   gl.EnableVertexAttribArray(0)
+
 
   lightVAO: u32
   gl.GenVertexArrays(1, &lightVAO)
   defer gl.DeleteVertexArrays(1, &lightVAO)
   gl.BindVertexArray(lightVAO)
   gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
-  gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 3 * size_of(f32), uintptr(0))
+  gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), uintptr(0))
   gl.EnableVertexAttribArray(0)
+
+  gl.VertexAttribPointer(1, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), uintptr(3 * size_of(f32)))
+  gl.EnableVertexAttribArray(1)
   
   for !glfw.WindowShouldClose(window) {
     current_frame := f32(glfw.GetTime())
@@ -193,6 +197,7 @@ main :: proc() {
     shader.use(light_shader)
     shader.set_vec3(light_shader, "objectColor", {1.0, 0.5, 0.31})
     shader.set_vec3(light_shader, "lightColor", {1.0, 1.0, 1.0})
+    shader.set_vec3(light_shader, "lightPos", light_pos)
 
     projection := la.Matrix4f32(1.0)
     projection *= la.matrix4_perspective_f32(f32(la.to_radians(cam.zoom)), f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
