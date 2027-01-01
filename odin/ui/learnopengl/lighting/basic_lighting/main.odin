@@ -72,6 +72,7 @@ light_pos: la.Vector3f32 = {1.2, 1.0, 2.0}
 main :: proc() {
   _cam := camera.init({0.0, 0.14, 5.9})
   cam = &_cam
+  cam.mouse_sensitivity = 0.2
 
   glfw.Init()
   defer glfw.Terminate()
@@ -90,7 +91,7 @@ main :: proc() {
   glfw.SetFramebufferSizeCallback(window, framebuffer_callback)
   glfw.SetCursorPosCallback(window, mouse_callback)
   glfw.SetScrollCallback(window, scroll_callback)
-  glfw.SetInputMode(window, glfw.CURSOR, glfw.CURSOR_CAPTURED)
+  glfw.SetInputMode(window, glfw.CURSOR, glfw.CURSOR_UNAVAILABLE)
 
   gl.load_up_to(3, 3, proc(p: rawptr, name: cstring) {
     (^rawptr)(p)^ = glfw.GetProcAddress(name)
@@ -198,6 +199,7 @@ main :: proc() {
     shader.set_vec3(light_shader, "objectColor", {1.0, 0.5, 0.31})
     shader.set_vec3(light_shader, "lightColor", {1.0, 1.0, 1.0})
     shader.set_vec3(light_shader, "lightPos", light_pos)
+    shader.set_vec3(light_shader, "viewPos", cam.position)
 
     projection := la.Matrix4f32(1.0)
     projection *= la.matrix4_perspective_f32(f32(la.to_radians(cam.zoom)), f32(WIDTH) / f32(HEIGHT), 0.1, 100.0)
@@ -215,6 +217,10 @@ main :: proc() {
     shader.use(cube_shader)
     shader.set_mat4(cube_shader, "projection", projection)
     shader.set_mat4(cube_shader, "view", view)
+    light_pos.x = f32(la.sin(glfw.GetTime())) + 3.0
+    light_pos.y = f32(la.cos(glfw.GetTime())) + 3.0
+    light_pos.z = f32(la.sin(glfw.GetTime())) + 6.0
+
     model *= la.matrix4_translate_f32(light_pos)
     model *= la.matrix4_scale_f32(la.Vector3f32(0.2))
     shader.set_mat4(cube_shader, "model", model)
