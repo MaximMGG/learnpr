@@ -176,12 +176,19 @@ main :: proc() {
     gl.BindVertexArray(lightVAO)
     gl.BindBuffer(gl.ARRAY_BUFFER, VBO)
 
+    gl.VertexAttribPointer(0, 3, gl.FLOAT, gl.FALSE, 6 * size_of(f32), uintptr(0))
+    gl.EnableVertexAttribArray(0)
+
+
     for !glfw.WindowShouldClose(window) {
         current_frame := f32(glfw.GetTime())
         delta_time = current_frame - last_frame
         last_frame = current_frame
 
         process_input(window)
+
+        gl.ClearColor(0.1, 0.1, 0.1, 1.0)
+        gl.Clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 
         shader.use(cube_shader)
 
